@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:3000/api"
+      "url": "http://localhost:3001/api"
     }
   ],
   "paths": {
@@ -21,6 +21,323 @@
         "responses": {
           "default": {
             "description": ""
+          }
+        }
+      }
+    },
+    "/chats/": {
+      "post": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Crea la sala de una consulta (uso interno, el gateway no la expone)",
+        "description": "",
+        "responses": {
+          "201": {
+            "description": "Sala creada"
+          },
+          "400": {
+            "description": "Datos inválidos"
+          },
+          "409": {
+            "description": "Esa consulta ya tiene sala"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "consulta_id": {
+                    "type": "integer",
+                    "example": 12
+                  },
+                  "usuario_id": {
+                    "type": "string",
+                    "nullable": true,
+                    "example": "8d2b2a5e-5a3e-4d0e-9d9b-3b1c1f0a7c11"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chats/consulta/{consulta_id}": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Devuelve la sala de una consulta. La sala se crea al crear la consulta, así que justo después puede responder 404",
+        "description": "",
+        "parameters": [
+          {
+            "name": "consulta_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la consulta"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sala"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        }
+      }
+    },
+    "/chats/{chat_id}": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Devuelve una sala",
+        "description": "",
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la sala"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sala"
+          },
+          "404": {
+            "description": "No existe"
+          }
+        }
+      }
+    },
+    "/chats/{chat_id}/mensajes": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Lista los mensajes de una sala, del más reciente al más antiguo",
+        "description": "",
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la sala"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Página, empieza en 0. La 0 trae los últimos mensajes",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Cantidad por página, máximo 100",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista paginada de mensajes con sus adjuntos"
+          },
+          "404": {
+            "description": "La sala no existe"
+          }
+        }
+      }
+    },
+    "/chats/{chat_id}/adjuntos": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Lista los adjuntos de todos los mensajes de una sala",
+        "description": "",
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la sala"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de adjuntos"
+          },
+          "404": {
+            "description": "La sala no existe"
+          }
+        }
+      }
+    },
+    "/chats/{chat_id}/participantes": {
+      "get": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Lista los participantes de una sala con su rol",
+        "description": "",
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la sala"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de participantes"
+          },
+          "404": {
+            "description": "La sala no existe"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Agrega un participante a una sala",
+        "description": "",
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la sala"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Participante agregado"
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Datos inválidos o el rol no existe"
+          },
+          "404": {
+            "description": "La sala no existe"
+          },
+          "409": {
+            "description": "Esa persona ya participa en la sala"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "usuario_id": {
+                    "type": "string",
+                    "example": "8d2b2a5e-5a3e-4d0e-9d9b-3b1c1f0a7c11"
+                  },
+                  "rol_chat_id": {
+                    "type": "integer",
+                    "example": 4
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/chats/{chat_id}/participantes/{usuario_id}": {
+      "delete": {
+        "tags": [
+          "Chats"
+        ],
+        "summary": "Quita a una persona de una sala",
+        "description": "",
+        "parameters": [
+          {
+            "name": "chat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Id de la sala"
+          },
+          {
+            "name": "usuario_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "UUID del usuario"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Participante quitado"
+          },
+          "404": {
+            "description": "La sala no existe o la persona no participa"
+          }
+        }
+      }
+    },
+    "/roles-chat/": {
+      "get": {
+        "tags": [
+          "Catálogos"
+        ],
+        "summary": "Lista los roles que una persona puede tener dentro de una sala",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Lista de roles de chat"
+          }
+        }
+      }
+    },
+    "/tipos-remitente/": {
+      "get": {
+        "tags": [
+          "Catálogos"
+        ],
+        "summary": "Lista los tipos de remitente de un mensaje",
+        "description": "",
+        "responses": {
+          "200": {
+            "description": "Lista de tipos de remitente"
           }
         }
       }
