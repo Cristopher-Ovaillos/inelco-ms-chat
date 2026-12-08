@@ -91,8 +91,8 @@ router.get('/:chat_id/participantes', validateRequest(listarParticipantesSchema)
     return listarParticipantes(req, res);
 }));
 
-// sumar o sacar gente de una sala es parte de reasignar
-router.post('/:chat_id/participantes', requierePermiso('REASIGNAR_CONSULTAS'), validateRequest(agregarParticipanteSchema), accesoAChat, asyncHandler(async (req, res) => {
+// sumar o sacar gente de una sala es de quien supervisa todas las consultas
+router.post('/:chat_id/participantes', requierePermiso('VER_TODAS_CONSULTAS'), validateRequest(agregarParticipanteSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Agrega un participante a una sala'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
@@ -113,7 +113,7 @@ router.post('/:chat_id/participantes', requierePermiso('REASIGNAR_CONSULTAS'), v
     return agregarParticipante(req, res);
 }));
 
-router.delete('/:chat_id/participantes/:usuario_id', requierePermiso('REASIGNAR_CONSULTAS'), validateRequest(quitarParticipanteSchema), accesoAChat, asyncHandler(async (req, res) => {
+router.delete('/:chat_id/participantes/:usuario_id', requierePermiso('VER_TODAS_CONSULTAS'), validateRequest(quitarParticipanteSchema), asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Quita a una persona de una sala'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
