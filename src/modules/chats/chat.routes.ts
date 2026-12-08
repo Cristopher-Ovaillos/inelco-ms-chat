@@ -16,6 +16,8 @@ import {
     agregar as agregarParticipante,
     quitar as quitarParticipante,
 } from '../participantes/participante.controller.ts';
+import { requierePermiso } from '../../core/middlewares/identidad.ts';
+import { accesoAChat, accesoAChatDeConsulta } from './chat.acceso.ts';
 
 const router = Router();
 
@@ -42,7 +44,7 @@ router.post('/', validateRequest(crearChatSchema), asyncHandler(async (req, res)
     return crear(req, res);
 }));
 
-router.get('/consulta/:consulta_id', validateRequest(obtenerChatPorConsultaSchema), asyncHandler(async (req, res) => {
+router.get('/consulta/:consulta_id', validateRequest(obtenerChatPorConsultaSchema), accesoAChatDeConsulta, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Devuelve la sala de una consulta. La sala se crea al crear la consulta, así que justo después puede responder 404'
     // #swagger.parameters['consulta_id'] = { description: 'Id de la consulta' }
@@ -51,7 +53,7 @@ router.get('/consulta/:consulta_id', validateRequest(obtenerChatPorConsultaSchem
     return obtenerPorConsulta(req, res);
 }));
 
-router.get('/:chat_id', validateRequest(obtenerChatSchema), asyncHandler(async (req, res) => {
+router.get('/:chat_id', validateRequest(obtenerChatSchema), accesoAChat, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Devuelve una sala'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
@@ -60,7 +62,7 @@ router.get('/:chat_id', validateRequest(obtenerChatSchema), asyncHandler(async (
     return obtener(req, res);
 }));
 
-router.get('/:chat_id/mensajes', validateRequest(listarMensajesSchema), asyncHandler(async (req, res) => {
+router.get('/:chat_id/mensajes', validateRequest(listarMensajesSchema), accesoAChat, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Lista los mensajes de una sala, del más reciente al más antiguo'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
@@ -71,7 +73,7 @@ router.get('/:chat_id/mensajes', validateRequest(listarMensajesSchema), asyncHan
     return listarMensajes(req, res);
 }));
 
-router.get('/:chat_id/adjuntos', validateRequest(obtenerChatSchema), asyncHandler(async (req, res) => {
+router.get('/:chat_id/adjuntos', validateRequest(obtenerChatSchema), accesoAChat, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Lista los adjuntos de todos los mensajes de una sala'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
@@ -80,7 +82,7 @@ router.get('/:chat_id/adjuntos', validateRequest(obtenerChatSchema), asyncHandle
     return listarAdjuntos(req, res);
 }));
 
-router.get('/:chat_id/participantes', validateRequest(listarParticipantesSchema), asyncHandler(async (req, res) => {
+router.get('/:chat_id/participantes', validateRequest(listarParticipantesSchema), accesoAChat, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Lista los participantes de una sala con su rol'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
@@ -89,7 +91,8 @@ router.get('/:chat_id/participantes', validateRequest(listarParticipantesSchema)
     return listarParticipantes(req, res);
 }));
 
-router.post('/:chat_id/participantes', validateRequest(agregarParticipanteSchema), asyncHandler(async (req, res) => {
+// sumar o sacar gente de una sala es parte de reasignar
+router.post('/:chat_id/participantes', requierePermiso('REASIGNAR_CONSULTAS'), validateRequest(agregarParticipanteSchema), accesoAChat, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Agrega un participante a una sala'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
@@ -110,7 +113,7 @@ router.post('/:chat_id/participantes', validateRequest(agregarParticipanteSchema
     return agregarParticipante(req, res);
 }));
 
-router.delete('/:chat_id/participantes/:usuario_id', validateRequest(quitarParticipanteSchema), asyncHandler(async (req, res) => {
+router.delete('/:chat_id/participantes/:usuario_id', requierePermiso('REASIGNAR_CONSULTAS'), validateRequest(quitarParticipanteSchema), accesoAChat, asyncHandler(async (req, res) => {
     // #swagger.tags = ['Chats']
     // #swagger.summary = 'Quita a una persona de una sala'
     // #swagger.parameters['chat_id'] = { description: 'Id de la sala' }
