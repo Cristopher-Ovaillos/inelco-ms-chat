@@ -31,3 +31,21 @@ export const accesoAChatDeConsulta = async (req: Request, _res: Response, next: 
     await comprobarParticipacion(identidad, chat.id);
     next();
 };
+
+// el cliente escribe en su sala. un empleado ademas necesita el permiso de responder
+export const puedeResponder = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
+    const identidad = identidadDe(req);
+    if (identidad.tipo === 'empleado' && !tiene(identidad, 'RESPONDER_CHAT')) {
+        throw new AppError('No tenés permiso para responder en el chat', 403, true);
+    }
+    // VER_TODAS_CONSULTAS permite supervisar la sala sin participar. Para escribir
+    // se exige participación real; el rol Supervisor conserva acceso de lectura.
+    const rol = await repository.buscarRolDeParticipante(Number(req.params.chat_id), identidad.usuarioId);
+    if (!rol) {
+        throw new AppError('Chat no encontrado', 404, true);
+    }
+    if (rol === 'Supervisor') {
+        throw new AppError('El supervisor no puede responder en el chat', 403, true);
+    }
+    next();
+};

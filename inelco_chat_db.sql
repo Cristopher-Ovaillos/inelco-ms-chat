@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS chats (
     fecha_fin TIMESTAMPTZ NULL
 );
 
+-- con este codigo el invitado, que no tiene cuenta, sigue su conversacion.
+-- va como ALTER para que tambien se agregue a una base que ya existe
+ALTER TABLE chats ADD COLUMN IF NOT EXISTS codigo_invitado UUID NOT NULL DEFAULT gen_random_uuid() UNIQUE;
+
 
 /*
   participantes de la sala

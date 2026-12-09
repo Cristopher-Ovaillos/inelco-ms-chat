@@ -27,3 +27,13 @@ export const listarMensajes = async (chatId: number, limit: number, offset: numb
     );
     return { filas, total: Number(resultado.total) };
 };
+
+// el autor sale de la sesion y el tipo es siempre usuario: nadie puede escribir como la ia o el sistema
+export const crearMensaje = (chatId: number, usuarioId: string | null, contenido: string) => {
+    return db.one<MensajeRow>(
+        `INSERT INTO mensajes (chat_id, usuario_id, tipo_remitente, contenido)
+         VALUES ($1, $2, 'usuario', $3)
+         RETURNING id, chat_id, usuario_id, tipo_remitente, contenido, fecha_envio`,
+        [chatId, usuarioId, contenido]
+    );
+};

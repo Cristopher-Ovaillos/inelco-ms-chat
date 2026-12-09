@@ -35,3 +35,32 @@ export const listarMensajes = async (chatId: number, q: ListarMensajesQuery) => 
 
     return { data: data, page: q.page, limit: q.limit, total: total };
 };
+
+export const enviarMensaje = async (chatId: number, usuarioId: string | null, contenido: string) => {
+    const chat = await chatRepository.buscarChatPorId(chatId);
+    if (!chat) {
+        throw new AppError('Chat no encontrado', 404, true);
+    }
+    const mensaje = await repository.crearMensaje(chatId, usuarioId, contenido);
+    return toMensajeDto(mensaje, []);
+};
+
+// el invitado no sabe el numero de su sala, solo su codigo
+const salaDelCodigo = async (codigo: string) => {
+    const chat = await chatRepository.buscarChatPorCodigo(codigo);
+    if (!chat) {
+        throw new AppError('Conversación no encontrada', 404, true);
+    }
+    return chat;
+};
+
+export const listarMensajesDeInvitado = async (codigo: string) => {
+    const chat = await salaDelCodigo(codigo);
+    return listarMensajes(chat.id, { page: 0, limit: 100 });
+};
+
+// de un invitado el mensaje queda sin usuario_id
+export const enviarMensajeDeInvitado = async (codigo: string, contenido: string) => {
+    const chat = await salaDelCodigo(codigo);
+    return enviarMensaje(chat.id, null, contenido);
+};

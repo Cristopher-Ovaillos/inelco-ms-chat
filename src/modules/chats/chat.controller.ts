@@ -16,3 +16,8 @@ export const obtenerPorConsulta = async (req: Request, res: Response) => {
     const consultaId = req.params.consulta_id as unknown as number;
     sendSuccess(res, await service.obtenerChatPorConsulta(consultaId));
 };
+
+export const sumarTecnico = async (req: Request, res: Response) => {
+    const chat = await service.sumarTecnico(req.body);
+    sendSuccess(res, chat);
+};
